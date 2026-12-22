@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园智伴 · 校园综合服务智能助手</title>
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#fff; --line:#e3e6eb; --text:#1f2430; --muted:#6b7280;
+  --primary:#2563eb; --primary-soft:#eef3ff; --teal:#0f766e; --amber:#b45309; --amber-soft:#fdf3e3;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column}
+header{background:var(--surface);border-bottom:1px solid var(--line);padding:13px 22px;display:flex;align-items:center;gap:14px;flex:none}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+h1{font-size:16px;margin:0;font-weight:600}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.spacer{flex:1}
+button{font-family:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--text)}
+button:hover{border-color:var(--primary);color:var(--primary)}
+.layout{display:flex;flex:1;min-height:0}
+aside{width:262px;background:var(--surface);border-right:1px solid var(--line);padding:16px 14px;overflow:auto;flex:none}
+.side-title{font-size:11px;color:var(--muted);letter-spacing:1px;margin:16px 0 8px;font-weight:600}
+.side-title:first-child{margin-top:0}
+.demo-btn{display:block;width:100%;text-align:left;margin-bottom:7px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font-size:13px;line-height:1.45}
+.demo-btn:hover{border-color:var(--primary);background:var(--primary-soft)}
+.demo-btn b{display:block;font-weight:600;margin-bottom:1px;font-size:12.5px}
+.demo-btn span{color:var(--muted);font-size:11.5px}
+.cap{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);line-height:1.8}
+.cap strong{color:var(--text);font-weight:600}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+#chat{flex:1;overflow-y:auto;padding:24px 28px}
+.msg{display:flex;gap:11px;margin-bottom:18px;max-width:820px}
+.msg.user{margin-left:auto;flex-direction:row-reverse}
+.avatar{width:31px;height:31px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;background:var(--primary)}
+.msg.user .avatar{background:#94a3b8}
+.bubble{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 15px;line-height:1.75;font-size:14px;white-space:pre-wrap}
+.msg.user .bubble{background:var(--primary-soft);border-color:#dbe6ff}
+.steps{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 15px;margin-bottom:8px;font-size:12px}
+.step{display:flex;align-items:flex-start;gap:9px;padding:4px 0;color:var(--muted)}
+.step .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);margin-top:7px;flex:none}
+.step b{color:var(--text);font-weight:600}
+.tool{background:var(--amber-soft);color:var(--amber);border-radius:5px;padding:1px 6px;font-family:Consolas,monospace;font-size:11px}
+.src{margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);color:var(--muted);font-size:12px}
+.typing{color:var(--muted);font-size:13px}
+.composer{border-top:1px solid var(--line);background:var(--surface);padding:13px 22px;display:flex;gap:10px;flex:none}
+input[type=text]{flex:1;border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-size:14px;font-family:inherit;outline:none}
+input[type=text]:focus{border-color:var(--primary)}
+.send{background:var(--primary);color:#fff;border-color:var(--primary);padding:10px 20px;font-weight:600}
+.send:hover{background:#1d4ed8;color:#fff}
+dialog{border:1px solid var(--line);border-radius:14px;padding:22px;min-width:440px;box-shadow:0 12px 40px rgba(20,30,50,.14)}
+dialog::backdrop{background:rgba(20,25,40,.35)}
+dialog label{display:block;font-size:12px;color:var(--muted);margin:13px 0 5px}
+dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-family:inherit;font-size:13px;outline:none}
+dialog h3{margin:0 0 6px;font-size:16px}
+dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+dialog .tip{font-size:12px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">校</div>
+  <div><h1>校园智伴</h1><div class="sub">基于 Dify 的校园综合服务智能助手 · 咨询问答 + 二手交易 + 跑腿服务</div></div>
+  <div class="spacer"></div>
+  <button id="settingsBtn">接口设置</button>
+  <button id="clearBtn">清空对话</button>
+</header>
+<div class="layout">
+  <aside>
+    <div class="side-title">咨询问答 · RAG</div>
+    <button class="demo-btn" data-q="国家奖学金的申请条件是什么？"><b>奖学金申请条件</b><span>检索国家奖学金实施办法</span></button>
+    <button class="demo-btn" data-q="宿舍晚上几点关门？会统一断电吗？"><b>宿舍门禁与用电</b><span>检索学生宿舍管理办法</span></button>
+    <button class="demo-btn" data-q="图书馆周末开放吗？"><b>图书馆开放时间</b><span>检索服务指南</span></button>
+
+    <div class="side-title">信息服务 · 工具</div>
+    <button class="demo-btn" data-q="帮我查一下第 5 周的课表"><b>查询课表</b><span>query_course_schedule</span></button>
+    <button class="demo-btn" data-q="图书馆有《三体》这本书吗？"><b>查询馆藏</b><span>query_library_books</span></button>
+    <button class="demo-btn" data-q="帮我算一下绩点：数学 90，英语 85"><b>计算绩点</b><span>calculate_gpa</span></button>
+
+    <div class="side-title">二手交易 · 工具</div>
+    <button class="demo-btn" data-q="我想卖一本考研英语真题，18 块，九成新"><b>发布二手商品</b><span>publish_item</span></button>
+    <button class="demo-btn" data-q="有没有便宜点的台灯？"><b>检索在售商品</b><span>search_items</span></button>
+    <button class="demo-btn" data-q="我要买那个台灯"><b>下单购买</b><span>buy_item</span></button>
+
+    <div class="side-title">跑腿服务 · 工具</div>
+    <button class="demo-btn" data-q="帮我发个跑腿：取快递送到 3 号楼，3 块钱"><b>发布跑腿任务</b><span>create_errand</span></button>
+    <button class="demo-btn" data-q="有什么跑腿任务可以接？"><b>查看并接单</b><span>accept_errand</span></button>
+    <button class="demo-btn" data-q="看看我的订单"><b>我的订单</b><span>list_my_orders</span></button>
+
+    <div class="cap">
+      <strong>3</strong> 个知识库　<strong>9</strong> 个业务工具　<strong>5</strong> 轮对话记忆<br>
+      Agent 核心：意图识别 → 能力路由 → 结果归纳
+    </div>
+  </aside>
+  <main>
+    <div id="chat">
+      <div class="msg"><div class="avatar">校</div><div>
+        <div class="steps"><div class="step"><span class="dot"></span><span><b>系统就绪</b>　已加载 3 个知识库、10 个业务工具。</span></div></div>
+        <div class="bubble">你好，我是校园智伴。学校制度、课表、馆藏、绩点我都能查；二手买卖和跑腿任务也能用一句话帮你办。试试左边任意场景。</div>
+      </div></div>
+    </div>
+    <div class="composer">
+      <input type="text" id="input" placeholder="例如：帮我卖一本四级词汇书 / 有没有便宜的台灯？" autocomplete="off">
+      <button class="send" id="sendBtn">发送</button>
+    </div>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <h3>接口设置</h3>
+  <div class="tip">不填则使用内置演示数据；填入 Dify 应用的 API 地址与密钥后，对话将真实调用你的 Agent。</div>
+  <label>Dify API 地址</label><input id="apiBase" placeholder="http://localhost/v1">
+  <label>应用 API Key</label><input id="apiKey" placeholder="app-xxxxxxxx">
+  <div class="foot"><button id="dlgCancel">取消</button><button id="dlgSave" class="send">保存</button></div>
+</dialog>
+
+<script>
+const chat=document.getElementById('chat');
+const input=document.getElementById('input');
+let useApi=false, apiBase='', apiKey='';
+
+const KB={
+  scholarship:{match:['奖学金','助学金','评定','申请条件'],
+    steps:[['意图识别','判定为「校园制度问答」'],['RAG 检索','国家奖学金实施办法 · 命中 3 段'],['生成回答','依据检索片段归纳，不编造']],
+    answer:'根据《汕头职业技术学院全日制本专科生国家奖学金实施办法》：\n• 奖励标准：每人每年 8000 元；\n• 成绩要求：上一学年学业成绩与综合测评排名均居同年级同专业前 10%（含），且无不及格科目；\n• 申请对象：全日制二年级以上（含二年级）特别优秀的学生；\n• 流程：个人申请 → 班级初审 → 系（校区）公示不少于 3 个工作日 → 学院审核 → 校内公示不少于 5 个工作日。',
+    src:'来源：学校官网《全日制本专科生国家奖学金实施办法》'},
+  dorm:{match:['断电','宿舍','熄灯','门禁'],
+    steps:[['意图识别','判定为「校园制度问答」'],['RAG 检索','宿舍管理条例.pdf · 命中 2 段'],['生成回答','依据检索片段归纳']],
+    answer:'依据《汕头职业技术学院学生宿舍管理办法（试行）》及新生指南：\n• 门禁时间：宿舍大门早上 6:30 开启、晚上 23:00 关闭，夜间不晚归、不夜不归宿；\n• 熄灯断电：宿舍不统一熄灯、不断电，熄灯时间由舍友协商决定；\n• 严禁使用电饭煲、电磁炉、空气炸锅等大功率及违规电器，一经发现由学校强制代保管至毕业；\n• 人走断电、人走关灯、人走关门；严禁私拉乱接与使用无 3C 认证插座。',
+    src:'来源：宿舍管理条例.pdf 第 12 页'},
+  libraryTime:{match:['图书馆','开放','闭馆','周末','营业'],
+    steps:[['意图识别','判定为「校园制度问答」'],['RAG 检索','图书馆服务指南.pdf · 命中 2 段'],['生成回答','依据检索片段归纳']],
+    answer:'据学校图书馆官网《图书馆各库室开放时间》与《图书管理制度（2024 年修订）》：\n• 自科书库、社科书库：周一至周四 08:30—17:10、18:00—22:00；周五 08:30—17:10；周六闭馆；周日三个时段开放；\n• 报刊阅览室：周一至周四 08:30—22:00，周末 09:00—11:30、14:30—22:00；\n• 学生每人每次限借 4 册，借期两个月，续借一个月；\n• 逾期每册每天 0.10 元，还清并交款后恢复借书权利。',
+    src:'来源：图书馆服务指南.pdf 第 5 页'},
+  schedule:{match:['课表','课程','第几周','上课'],
+    steps:[['意图识别','判定为「信息服务 / 课表查询」'],['参数抽取','week=5，student_no=20230101'],['工具调用','<span class="tool">query_course_schedule(week=5)</span> · 返回 5 条'],['生成回答','将 JSON 整理为可读课表']],
+    answer:'第 5 周课表（已调用教务接口）：\n周一 08:00-09:40　高等数学　教三301\n周二 14:00-15:40　大学英语　外教楼205\n周三 10:00-11:40　数据结构　信息楼402\n周四 08:00-09:40　数据结构实验　信息楼机房2\n周五 16:00-17:40　体育　东区操场',
+    src:'工具返回：GET /api/schedule?week=5'},
+  books:{match:['馆藏','有这本书','借书','图书','三体'],
+    steps:[['意图识别','判定为「信息服务 / 馆藏检索」'],['参数抽取','q=三体'],['工具调用','<span class="tool">query_library_books(q="三体")</span> · 返回 2 条'],['生成回答','汇总馆藏地与可借状态']],
+    answer:'馆藏系统返回 2 条结果：\n1.《三体》刘慈欣　三楼文学区 A247　可借\n2.《三体Ⅱ 黑暗森林》　三楼文学区 A248　已借出\n可持校园卡到三楼借阅台办理。',
+    src:'工具返回：GET /api/books?q=三体'},
+  gpa:{match:['绩点','gpa','平均分','成绩算'],
+    steps:[['意图识别','判定为「信息服务 / 绩点计算」'],['参数抽取','scores=[数学90, 英语85]'],['工具调用','<span class="tool">calculate_gpa(scores)</span> · 计算完成'],['生成回答','输出明细与平均绩点']],
+    answer:'按学校《学分制管理办法（试行）》等级绩点制计算：\n• 数学 90 分 → 绩点 4.0\n• 英语 85 分 → 绩点 3.0\n• 平均学分绩点 = Σ(学分×绩点系数) ÷ Σ学分 = 3.50\n注：学校采用等级制（90+→4.0、80→3.0、70→2.0、60→1.0、不及格→0）。',
+    src:'工具返回：POST /api/gpa'},
+  itemPublish:{match:['我想卖','出售','发布商品','卖一本','卖个'],
+    steps:[['意图识别','判定为「二手交易 / 发布商品」'],['参数抽取','title=考研英语真题，price=18，condition=九成新'],['工具调用','<span class="tool">publish_item(...)</span> · 写入 items 表'],['生成回答','确认发布结果与商品编号']],
+    answer:'商品已发布成功：\n• 商品编号：5\n• 名称：考研英语真题\n• 价格：¥18.00\n• 成色：九成新\n现在其他同学搜索"英语真题"就能看到，有人下单后会通知你。',
+    src:'工具返回：POST /api/items → item_id=5'},
+  itemSearch:{match:['有没有','便宜的','台灯','二手','转让'],
+    steps:[['意图识别','判定为「二手交易 / 商品检索」'],['参数抽取','q=台灯，max_price=50'],['工具调用','<span class="tool">search_items(q="台灯")</span> · 命中 1 条'],['生成回答','列出商品与价格']],
+    answer:'帮你找到 1 件在售商品：\n• 宿舍小台灯　¥25.00　八成新\n  护眼款，可调三档亮度　卖家：20230103\n需要的话回复"我要买那个台灯"，我直接帮你下单。',
+    src:'工具返回：GET /api/items?q=台灯'},
+  itemBuy:{match:['我要买','下单','买那个','买了'],
+    steps:[['意图识别','判定为「二手交易 / 下单」'],['上下文解析','指代"那个台灯" → item_id=2'],['工具调用','<span class="tool">buy_item(item_id=2)</span> · 生成订单'],['生成回答','返回订单号与交易提示']],
+    answer:'下单成功：\n• 订单号：3\n• 商品：宿舍小台灯\n• 金额：¥25.00\n• 状态：待线下交易\n已把卖家联系方式推给你，请约定时间在宿舍区当面交易。',
+    src:'工具返回：POST /api/items/2/buy'},
+  errandPublish:{match:['发个跑腿','发布跑腿','帮我取','代取','跑腿'],
+    steps:[['意图识别','判定为「跑腿服务 / 发布任务」'],['参数抽取','content=取快递送到3号楼，reward=3'],['工具调用','<span class="tool">create_errand(...)</span> · 写入 errands 表'],['生成回答','确认任务与悬赏']],
+    answer:'跑腿任务已发布：\n• 任务编号：3\n• 内容：取快递送到 3 号楼\n• 悬赏：¥3.00\n• 状态：待接单\n有同学接单后我会通知你。',
+    src:'工具返回：POST /api/errands → errand_id=3'},
+  errandAccept:{match:['可以接','接单','有什么跑腿','兼职'],
+    steps:[['意图识别','判定为「跑腿服务 / 接单」'],['工具调用','<span class="tool">list_errands(status="open")</span> · 返回 2 条'],['工具调用','<span class="tool">accept_errand(errand_id=1)</span> · 接单成功'],['生成回答','告知接单结果']],
+    answer:'当前有 2 个待接任务，已为你接下报酬最高的一个：\n• 任务编号：1\n• 内容：帮忙从菜鸟驿站取快递送到 3 号宿舍楼\n• 悬赏：¥3.00\n• 状态：进行中\n完成后记得让发布者在平台上确认。',
+    src:'工具返回：GET /api/errands → POST /api/errands/1/accept'},
+  orders:{match:['我的订单','订单记录','我买了','我的任务'],
+    steps:[['意图识别','判定为「订单查询」'],['参数抽取','user=20230103'],['工具调用','<span class="tool">list_my_orders(user)</span> · 返回 1 条'],['生成回答','按时间倒序展示']],
+    answer:'你名下共 1 笔记录：\n• 跑腿任务：帮忙从菜鸟驿站取快递送到 3 号宿舍楼\n  金额 ¥3.00　状态：进行中\n  创建时间：2026-11-26 17:37',
+    src:'工具返回：GET /api/orders?user=20230103'}
+};
+const fallback={steps:[['意图识别','未命中明确意图，判定为「通用问答」'],['对话记忆','读取最近 3 轮上下文'],['生成回答','知识库与工具均未覆盖，如实说明']],
+  answer:'这个问题我暂时没有对应的知识库或工具。你可以问我：奖学金条件、宿舍断电时间、查课表、查馆藏、算绩点，或者让我帮你发布二手、发跑腿单、查询图书馆开放时间或借书规则。',
+  src:''};
+
+function detect(q){for(const k in KB){if(KB[k].match.some(w=>q.includes(w)))return KB[k];}return fallback;}
+function el(t,c,h){const d=document.createElement(t);if(c)d.className=c;if(h!==undefined)d.innerHTML=h;return d;}
+function addSteps(steps){
+  const box=el('div','steps');
+  steps.forEach((s,i)=>{
+    const row=el('div','step');
+    row.innerHTML='<span class="dot" style="background:'+(i===steps.length-1?'#2563eb':'#0f766e')+'"></span><span><b>'+s[0]+'</b>　'+s[1]+'</span>';
+    box.appendChild(row);
+  });
+  chat.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function addBubble(text,who,src){
+  const m=el('div','msg'+(who==='user'?' user':''));
+  m.appendChild(el('div','avatar',who==='user'?'我':'校'));
+  const c=el('div');
+  c.appendChild(el('div','bubble',text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')));
+  if(src)c.appendChild(el('div','src',src));
+  m.appendChild(c);chat.appendChild(m);chat.scrollTop=chat.scrollHeight;
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function ask(q){
+  addBubble(q,'user');input.value='';
+  const hit=detect(q);
+  const typing=el('div','msg');
+  typing.appendChild(el('div','avatar','校'));
+  typing.appendChild(el('div','bubble','<span class="typing">Agent 正在分析意图并选择能力…</span>'));
+  chat.appendChild(typing);chat.scrollTop=chat.scrollHeight;
+  await wait(550);typing.remove();
+  addSteps(hit.steps);await wait(350);
+  if(useApi&&apiBase&&apiKey){
+    try{
+      const r=await fetch(apiBase.replace(/\/$/,'')+'/chat-messages',{method:'POST',
+        headers:{'Authorization':'Bearer '+apiKey,'Content-Type':'application/json'},
+        body:JSON.stringify({query:q,user:'student-demo',response_mode:'blocking'})});
+      const j=await r.json();
+      addBubble(j.answer||'接口未返回内容','ai');
+      return;
+    }catch(e){addBubble('接口调用失败，已切换为本地演示数据。','ai',hit.src);return;}
+  }
+  addBubble(hit.answer,'ai',hit.src);
+}
+document.getElementById('sendBtn').onclick=()=>{const q=input.value.trim();if(q)ask(q);};
+input.onkeydown=e=>{if(e.key==='Enter')document.getElementById('sendBtn').click();};
+document.querySelectorAll('.demo-btn').forEach(b=>b.onclick=()=>ask(b.dataset.q));
+document.getElementById('clearBtn').onclick=()=>{chat.innerHTML='';};
+const dlg=document.getElementById('dlg');
+document.getElementById('settingsBtn').onclick=()=>dlg.showModal();
+document.getElementById('dlgCancel').onclick=()=>dlg.close();
+document.getElementById('dlgSave').onclick=()=>{
+  apiBase=document.getElementById('apiBase').value.trim();
+  apiKey=document.getElementById('apiKey').value.trim();
+  useApi=!!(apiBase&&apiKey);
+  dlg.close();
+  addBubble(useApi?'已保存接口配置，后续对话将调用你的 Dify 应用。':'已清除接口配置，使用本地演示数据。','ai');
+};
+</script>
+</body>
+</html>
